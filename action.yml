@@ -1,0 +1,85 @@
+name: Supercov Vitest Coverage Report
+description: 'Vitest coverage report on every pull request: a comment listing each changed line no test ran, marked in the diff.'
+author: Supercorp
+branding:
+  icon: check-circle
+  color: green
+inputs:
+  command:
+    description: The test command to measure. Defaults to `npx vitest run`; give your own to pass options, such as `npx vitest run --reporter=dot`.
+    default: npx vitest run
+  working-directory:
+    description: Where to run it, relative to the repository's root.
+    default: .
+  base:
+    description: The commit or branch the change is compared with. Defaults to the pull request's base; with none, only whole-run coverage is reported.
+    default: ''
+  comment:
+    description: Whether to write the comment on a pull request. The job summary is written either way.
+    default: 'true'
+  annotate:
+    description: Whether to mark changed lines no test ran in the pull request's diff.
+    default: 'true'
+  title:
+    description: The comment's heading. Give each job its own when several comment on one pull request.
+    default: Coverage
+  min-changed-lines:
+    description: Fail when less than this percentage of the changed lines is covered.
+    default: ''
+  min-lines:
+    description: Fail when line coverage of the whole run is below this percentage.
+    default: ''
+  min-branches:
+    description: Fail when branch coverage of the whole run is below this percentage.
+    default: ''
+  metric:
+    description: 'The coverage kinds to measure, one a line (lines, statements, functions, branches, mcdc, or all), each passed as `--metric`. Left out, every kind is measured. A kind the run leaves out reads as not measured in the comment.'
+  min-mcdc:
+    description: Fail when MC/DC of the whole run is below this percentage.
+    default: ''
+  part:
+    description: 'This job runs one part of the suite (a shard, or one machine of a matrix): a name for it, unique among the parts, such as `shard-1`. Its run is uploaded instead of commented on, and `supercorp-ai/supercov/merge@v4` in a later job reports the parts as one. Left out, this job reports its own run.'
+    default: ''
+  version:
+    description: The Supercov release to run. Defaults to the one this action was published with.
+    default: ''
+  binary:
+    description: A `supercov` binary already on the runner, to use instead of downloading one.
+    default: ''
+  token:
+    description: 'The token the comment is written with. It needs `pull-requests: write`.'
+    default: ${{ github.token }}
+outputs:
+  run-id:
+    description: The recorded run, for later `supercov runs <id>` queries in the same job.
+    value: ${{ steps.supercov.outputs.run-id }}
+  lines:
+    description: Line coverage of the whole run, as a percentage.
+    value: ${{ steps.supercov.outputs.lines }}
+  branches:
+    description: Branch coverage of the whole run, as a percentage.
+    value: ${{ steps.supercov.outputs.branches }}
+  changed-lines:
+    description: Coverage of the changed lines, as a percentage. Empty when nothing executable changed.
+    value: ${{ steps.supercov.outputs.changed-lines }}
+runs:
+  using: composite
+  steps:
+    - id: supercov
+      uses: supercorp-ai/supercov@v4
+      with:
+        command: ${{ inputs.command }}
+        working-directory: ${{ inputs.working-directory }}
+        base: ${{ inputs.base }}
+        comment: ${{ inputs.comment }}
+        annotate: ${{ inputs.annotate }}
+        title: ${{ inputs.title }}
+        min-changed-lines: ${{ inputs.min-changed-lines }}
+        min-lines: ${{ inputs.min-lines }}
+        min-branches: ${{ inputs.min-branches }}
+        metric: ${{ inputs.metric }}
+        min-mcdc: ${{ inputs.min-mcdc }}
+        part: ${{ inputs.part }}
+        version: ${{ inputs.version }}
+        binary: ${{ inputs.binary }}
+        token: ${{ inputs.token }}
